@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Visualizes the Track 1 map, Dijkstra raw path, PCHIP smoothed path,
+Visualizes the Track 4 map, Dijkstra raw path, PCHIP smoothed path,
 and live vehicle position (both as ROS 2 Path topics and a live plot window).
 """
 
@@ -41,7 +41,7 @@ class PathVisualizer(Node):
         self.create_subscription(Point, '/autodrive/f1tenth_1/ips', self._ips_cb, 10)
         self.create_timer(1.0, self._publish_paths)
 
-        with open(os.path.join(base, 'maps', 'Track1_Exact.yaml')) as f:
+        with open(os.path.join(base, 'maps', 'Track4_Exact.yaml')) as f:
             meta = yaml.safe_load(f)
         img = np.flipud(np.array(Image.open(os.path.join(base, 'maps', meta['image'])).convert('L')))
         res = float(meta['resolution'])
@@ -55,7 +55,7 @@ class PathVisualizer(Node):
         self.ax.plot(self.raw[:, 0], self.raw[:, 1], 'r--', linewidth=1.3, label='Dijkstra Raw Path')
         self.ax.plot(self.smooth[:, 0], self.smooth[:, 1], 'b-', linewidth=2.2, label='PCHIP Smoothed Path')
         self.car_dot, = self.ax.plot([], [], 'go', markersize=9, label='F1TENTH Car')
-        self.ax.set_title('Track 1: Path Planning & Live Vehicle Position')
+        self.ax.set_title('Track 4: Path Planning & Live Vehicle Position')
         self.ax.set_xlabel('X (m)')
         self.ax.set_ylabel('Y (m)')
         self.ax.legend(loc='upper right')

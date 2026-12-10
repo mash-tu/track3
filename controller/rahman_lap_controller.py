@@ -2,7 +2,7 @@
 """
 Individual Trajectory Tracking Controller (Pure Pursuit + LiDAR Safety + PID Speed)
 Author: Rahman Muhammad Masiur
-Course: Autonomous Driving Final Project (Track 1)
+Course: Autonomous Driving Final Project (Track 4)
 
 Subscribes to /planned_path (published once with TRANSIENT_LOCAL QoS by path_player.py,
 with standalone CSV fallback), advances forward-only through waypoint indices, tracks
