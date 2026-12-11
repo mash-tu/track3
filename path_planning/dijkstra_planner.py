@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Wall-Clearance Dijkstra Global Path Planner on Exact Track 4 Geometry.
+Wall-Clearance Dijkstra Global Path Planner on Exact Track 3 Geometry.
 Uses Euclidean Distance Transform (EDT) so the path stays centered in the lane
 with a guaranteed minimum wall clearance, and uses a virtual start-line gate
 to force a full 360-degree closed-loop path.
@@ -100,7 +100,7 @@ def dijkstra_centered(blocked: np.ndarray, dist_m: np.ndarray, start: tuple, goa
 
 def main():
     base_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-    map_yaml = os.path.join(base_dir, 'maps', 'Track4_Exact.yaml')
+    map_yaml = os.path.join(base_dir, 'maps', 'Track3_Exact.yaml')
     out_csv = os.path.join(base_dir, 'waypoints', 'raw_path.csv')
 
     occupied, resolution, origin = load_map(map_yaml)
@@ -108,23 +108,24 @@ def main():
     # Distance to nearest wall in meters
     dist_m = distance_transform_edt(~occupied) * resolution
 
-    # Require >= 0.45m clearance from walls (F1TENTH half-width ~0.15m + 0.30m safety margin)
-    min_clearance = 0.45
+    # Require >= 0.25m clearance from walls (F1TENTH half-width ~0.15m + 0.10m safety margin)
+    min_clearance = 0.25
     blocked = dist_m < min_clearance
 
-    # Linea_Meta in ROS map coords is (-1.20, -7.58), spanning vertically along Y (rows)
-    gate_row, gate_col = world_to_grid(-1.20, -7.58, resolution, origin)
+    # Linea_Meta in ROS map coords is (2.85, 2.83), spanning horizontally along X (cols)
+    gate_row, gate_col = world_to_grid(2.85, 2.83, resolution, origin)
     blocked_gated = blocked.copy()
-    r_up = gate_row
-    while r_up < blocked.shape[0] - 1 and not occupied[r_up, gate_col]:
-        r_up += 1
-    r_down = gate_row
-    while r_down > 0 and not occupied[r_down, gate_col]:
-        r_down -= 1
-    blocked_gated[r_down:r_up + 1, max(0, gate_col - 1):min(blocked.shape[1], gate_col + 2)] = True
+    c_right = gate_col
+    while c_right < blocked.shape[1] - 1 and not occupied[gate_row, c_right]:
+        c_right += 1
+    c_left = gate_col
+    while c_left > 0 and not occupied[gate_row, c_left]:
+        c_left -= 1
+    blocked_gated[max(0, gate_row - 1):min(blocked.shape[0], gate_row + 2), c_left:c_right + 1] = True
 
-    start_rc = snap_to_free(blocked_gated, (gate_row, gate_col + 6))
-    goal_rc = snap_to_free(blocked_gated, (gate_row, gate_col - 6))
+    # Car faces Unity +X -> ROS -Y (decreasing row)
+    start_rc = snap_to_free(blocked_gated, (gate_row - 6, gate_col))
+    goal_rc = snap_to_free(blocked_gated, (gate_row + 6, gate_col))
 
     path_rc = dijkstra_centered(blocked_gated, dist_m, start_rc, goal_rc)
     # Close the loop smoothly back to start
